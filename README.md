@@ -9,7 +9,7 @@ A personal finance dashboard built with **React, Express and MongoDB**. Import t
 Use an empty test account and fictional data. The hosted app opens at sign-in.
 
 1. Download [transactions.csv](examples/transactions.csv) using GitHub’s **Download raw file** button.
-2. In **Import Data**, select the file and choose **Upload CSV** once. Each import adds new rows.
+2. Open **CSV Import**, select the file and choose **Import CSV** once. Each import adds new rows.
 3. Open the dashboard and check the totals below. The sample covers May 2026.
 
 | Income | Expenses | Balance | Savings rate |
@@ -68,7 +68,7 @@ Routes are relative to `/api`. All routes except registration and login require 
 
 ## Current limitations
 
-- The receipt endpoint returns a fixed example. It does not read text from images. Avoid uploading real receipts or financial records.
+- The receipt panel displays a fixed example. It cannot scan receipts. The legacy `/import/ocr` endpoint returns sample data with `demo: true` and skips image storage. Use fictional data in the demo.
 - The [scheduled job](server/server.js) only processes monthly recurring transactions. Daily and weekly options have no corresponding job.
 - The dashboard sums amounts without exchange-rate conversion. Use a single currency when comparing totals.
 

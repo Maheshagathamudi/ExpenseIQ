@@ -42,9 +42,11 @@ router.post("/csv", protect, upload.single("file"), async (req, res) => {
   }
 });
 
-router.post("/ocr", protect, upload.single("image"), async (req, res) => {
+// Legacy preview only. Never save an uploaded document for a simulated result.
+router.post("/ocr", protect, (req, res) => {
   res.json({
-    message: "OCR stub processed successfully",
+    demo: true,
+    message: "Fixed receipt example. Receipt scanning is unavailable.",
     extractedText: [
       "Cafe Latte - ₹180",
       "GST - ₹9",
