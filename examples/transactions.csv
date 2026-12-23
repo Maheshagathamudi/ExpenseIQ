@@ -1,0 +1,6 @@
+title,amount,type,currency,date
+Project payment,5000,income,INR,2026-05-01
+Cafe breakfast,180,expense,INR,2026-05-03
+Bus pass,600,expense,INR,2026-05-04
+Book purchase,420,expense,INR,2026-05-07
+Food delivery,220,expense,INR,2026-05-11
