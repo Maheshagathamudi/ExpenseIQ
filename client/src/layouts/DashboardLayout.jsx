@@ -19,7 +19,7 @@ export default function DashboardLayout({ children }) {
     { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { path: "/transactions", label: "Transactions", icon: ReceiptText },
     { path: "/budgets", label: "Budgets", icon: Wallet },
-    { path: "/import", label: "CSV / OCR Import", icon: Upload },
+    { path: "/import", label: "CSV Import", icon: Upload },
   ];
 
   return (
