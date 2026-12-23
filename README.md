@@ -1,68 +1,79 @@
 # ExpenseIQ
 
-A React and Express dashboard for tracking income, expenses and monthly budgets. MongoDB stores the transactions. The dashboard groups spending by category so you can see where your money goes.
+A personal finance dashboard built with **React, Express and MongoDB**. Import transactions, compare income with expenses and see which categories are close to their monthly limits.
 
-[Open the dashboard](https://expense-iq-green.vercel.app/) · [Dashboard calculations](server/controllers/dashboardController.js) · [CSV import](server/routes/importRoutes.js)
+[Open the app](https://expense-iq-green.vercel.app) · [Sample CSV](examples/transactions.csv) · [Portfolio](https://mahesh-portfolio-beta-seven.vercel.app)
 
-Use fictional transactions when trying the public demo.
+## Try the dashboard with five sample transactions
 
-## Try the CSV importer
+Use an empty test account and fictional data. The hosted app opens at sign-in.
 
-Save this example as `expenses.csv`. Sign in, select **CSV Import**, choose the file and select **Import CSV**.
+1. Download [transactions.csv](examples/transactions.csv) using GitHub’s **Download raw file** button.
+2. Open **CSV Import**, select the file and choose **Import CSV** once. Each import adds new rows.
+3. Open the dashboard and check the totals below. The sample covers May 2026.
 
-```csv
-title,amount,type,currency,date
-Freelance work,5000,income,INR,2026-01-01
-Groceries,450,expense,INR,2026-01-02
-Bus ticket,35,expense,INR,2026-01-03
-```
+| Income | Expenses | Balance | Savings rate |
+| ---: | ---: | ---: | ---: |
+| ₹5,000 | ₹1,420 | ₹3,580 | 72% |
 
-The sample adds three records. Their net contribution to the balance is ₹4,515. Importing the file again creates additional entries. The importer reads the description or title and uses [category rules](server/utils/categoryHelper.js) to assign a category.
+The two food purchases total ₹400. Set a **Food** budget of ₹500 for May 2026 to see the warning at 80% usage. Change the limit to ₹400 by recreating the budget to see the exceeded state.
 
-The receipt panel shows a fixed illustration. Receipt scanning is unavailable. The legacy `POST /api/import/ocr` endpoint returns a sample with `demo: true` and does not process images.
+## How it works
 
-## Project layout
+| Feature | Implementation |
+| --- | --- |
+| CSV import | The [import route](server/routes/importRoutes.js) reads rows and applies [title-based category rules](server/utils/categoryHelper.js). Use positive amounts and mark each row as `income` or `expense`. |
+| Budget alerts | The [budget controller](server/controllers/budgetController.js) sums expenses for the signed-in user, month and category. It warns at 80% and marks the budget exceeded at 100%. |
+| Dashboard | The [summary endpoint](server/controllers/dashboardController.js) aggregates the user’s transactions by category and month for the [React dashboard](client/src/pages/Dashboard.jsx). |
+| Authentication | The [React context](client/src/context/AuthContext.jsx) stores the session in local storage. The [API client](client/src/services/api.js) sends the token as a bearer credential. |
 
-- [client/](client/) contains the React 19 and Vite interface, React Router, Recharts and an Axios client.
-- [server/](server/) contains Express routes, Mongoose models, JWT authentication and the CSV parser.
+## Run locally
 
-## Local setup
+Use Node.js 22.12+ or a compatible newer LTS, npm and a local MongoDB instance.
 
-Use Node.js 22.12 or later, npm and a local or hosted MongoDB database. From a terminal, run the following commands.
-
-```sh
+```bash
 git clone https://github.com/Maheshagathamudi/ExpenseIQ.git
 cd ExpenseIQ/server
 npm ci
 ```
 
-Create `server/.env` from [the server template](server/.env.example). Set `MONGO_URI` to your development database, choose a private `JWT_SECRET`, and use `PORT=5000`. Keep this file out of Git. Start the API with `npm run dev`.
+Copy [server/.env.example](server/.env.example) to `server/.env`. Set `PORT` to `5000`, `MONGO_URI` to `mongodb://127.0.0.1:27017/expenseiq` and `JWT_SECRET` to a fresh random value. Keep that file out of Git. Run `npm run dev` from `server`.
 
-The [Axios client](client/src/services/api.js) currently targets the hosted API. To work locally, set its `baseURL` to `http://localhost:5000/api` in your working copy first. Open another terminal in the repository root and run the following commands.
+**Point the client at the local API before testing.** The checked-in [API client](client/src/services/api.js) targets the hosted service. For a local-only run, set its `baseURL` to `http://localhost:5000/api` in your working copy. Keep that change local.
 
-```sh
+In a second terminal at the repository root, run
+
+```bash
 cd client
 npm ci
 npm run dev
 ```
 
-Open the local URL displayed by Vite. Run `npm run build` in the client directory to create the production bundle.
+Open the address Vite prints, usually [localhost:5173](http://localhost:5173). The API root at [localhost:5000](http://localhost:5000) should return `ExpenseIQ API is running`.
 
-## API overview
+## API reference
 
-The client sends the JWT as a bearer token on authenticated requests.
+Routes are relative to `/api`. All routes except registration and login require a bearer token.
 
-| Endpoint | Operation |
+| Route | Methods |
 | --- | --- |
-| `/api/auth/register`, `/api/auth/login` | POST to register or sign in |
-| `/api/auth/profile` | GET the signed-in user's profile |
-| `/api/transactions` | GET or POST transactions |
-| `/api/transactions/:id` | PUT or DELETE a transaction |
-| `/api/budgets` | GET or POST budgets |
-| `/api/budgets/:id` | DELETE a budget |
-| `/api/dashboard/summary` | GET dashboard totals |
-| `/api/import/csv` | POST a multipart CSV in the `file` field |
+| `/auth/register`, `/auth/login` | POST |
+| `/auth/profile` | GET |
+| `/transactions` | GET, POST |
+| `/transactions/:id` | PUT, DELETE |
+| `/budgets` | GET, POST |
+| `/budgets/:id` | DELETE |
+| `/dashboard/summary` | GET |
+| `/import/csv` | POST with multipart field `file` |
 
-## Contact
+## Current limitations
 
-[Agathamudi Mahesh](https://github.com/Maheshagathamudi) · [Portfolio](https://mahesh-portfolio-beta-seven.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/maheshagathamudi/)
+- The receipt panel displays a fixed example. It cannot scan receipts. The legacy `/import/ocr` endpoint returns sample data with `demo: true` and skips image storage. Use fictional data in the demo.
+- The [scheduled job](server/server.js) only processes monthly recurring transactions. Daily and weekly options have no corresponding job.
+- The dashboard sums amounts without exchange-rate conversion. Use a single currency when comparing totals.
+
+## Deployment
+
+Build the frontend from `client` with `npm ci` and `npm run build`. Publish `dist`. For the API use `server` as the root, run `npm ci`, set the three server environment variables and start with `npm start`. Check the client’s API URL before deploying.
+
+[Agathamudi Mahesh](https://github.com/Maheshagathamudi) · [LinkedIn](https://www.linkedin.com/in/maheshagathamudi/)
